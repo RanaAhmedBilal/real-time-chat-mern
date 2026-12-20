@@ -339,6 +339,22 @@ npm start
 
 Open `http://localhost:3000` in a browser.
 
+### Production deployment
+
+Build the frontend and copy its output into the server's `build/` directory:
+
+```powershell
+cd client
+npm run build
+New-Item -ItemType Directory -Force ..\server\build | Out-Null
+Copy-Item .\build\* ..\server\build -Recurse -Force
+```
+
+Deploy with the `server/` directory as the service root and `npm start` as the
+start command. The production server serves the frontend from `server/build/`.
+Build output is gitignored, so the deployment build step must generate or copy
+these files; they will not be included by pushing the repository alone.
+
 ## Available Commands
 
 ### Backend

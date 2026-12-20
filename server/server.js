@@ -2,7 +2,9 @@ import "dotenv/config";
 
 import express from "express";
 import cors from "cors";
+import { existsSync } from "fs";
 import path from "path";
+import { fileURLToPath } from "url";
 import { notFound, errorHandler } from "./middleware/errorMiddleware.js";
 import connectDB from "./config/db.js";
 import socketService from "./socketService.js";
@@ -56,14 +58,15 @@ app.get("/health", (_request, response) => {
 
 // --------------------------deployment------------------------------
 
-const __dirname1 = path.resolve();
+const serverDirectory = path.dirname(fileURLToPath(import.meta.url));
+const buildDirectory = path.join(serverDirectory, "build");
+const buildIndexPath = path.join(buildDirectory, "index.html");
+const hasFrontendBuild = existsSync(buildIndexPath);
 
-if (process.env.NODE_ENV === "production") {
-  app.use(express.static(path.join(__dirname1, "/build")));
+if (process.env.NODE_ENV === "production" || hasFrontendBuild) {
+  app.use(express.static(buildDirectory));
 
-  app.get("/{*splat}", (req, res) =>
-    res.sendFile(path.resolve(__dirname1, "build", "index.html")),
-  );
+  app.get("/{*splat}", (_request, response) => response.sendFile(buildIndexPath));
 } else {
   app.get("/", (req, res) => {
     res.send("API is running..");
