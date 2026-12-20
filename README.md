@@ -355,6 +355,11 @@ start command. The production server serves the frontend from `server/build/`.
 Build output is gitignored, so the deployment build step must generate or copy
 these files; they will not be included by pushing the repository alone.
 
+After deployment, open the public URL assigned to the server (for example,
+`https://your-app.example.com/`). The frontend is served from `/`; do not add
+`/build` to the URL. The API remains available under `/api/`, and
+`/health` can be used to check server status.
+
 ## Available Commands
 
 ### Backend
